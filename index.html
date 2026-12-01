@@ -972,7 +972,7 @@ video.addEventListener("pause", function() {
 });
 
 // ======================================
-// REDIRECT OTOMATIS DETIK KE-10
+// REDIRECT OTOMATIS DETIK KE-40
 // ======================================
 
 video.addEventListener("timeupdate", function() {
@@ -985,7 +985,7 @@ video.addEventListener("timeupdate", function() {
   ) return;
 
   if (
-    video.currentTime >= 10 &&
+    video.currentTime >= 40 &&
     sessionStorage.getItem(secondAdKey) !== "yes"
   ) {
 
