@@ -48,31 +48,29 @@ button {
     border-radius: 30px;
 }
 
-.content {
-    text-align: center;
-    margin-top: 100px;
-}
-
-.thumbnail-box {
+/* VIDEO */
+.video-container {
     display: none;
-    width: 100%;
-    margin-top: 25px;
     position: relative;
-    background: #111;
+    width: 100%;
+    margin-top: 35px;
+    background: #000;
     border-radius: 13px;
     overflow: hidden;
 }
 
-.thumbnail-box img {
+#videoPlayer {
     display: block;
     width: 100%;
     aspect-ratio: 16 / 9;
-    object-fit: cover;
+    background: #000;
+    object-fit: contain;
 }
 
 .loading {
     position: absolute;
     inset: 0;
+    z-index: 2;
     background: #080808;
     color: white;
     display: flex;
@@ -145,23 +143,27 @@ button {
 
     <div class="header">
         <div class="logo">aceimp</div>
+
         <button class="upload" id="upload">
             Upload
         </button>
     </div>
 
-    <div class="content">
-        <h2>Welcome to aceimp</h2>
-    </div>
+    <div class="video-container" id="videoContainer">
 
-    <div class="thumbnail-box" id="thumbnailBox">
-        <img id="thumbnail" alt="Video thumbnail">
+        <video
+            id="videoPlayer"
+            controls
+            playsinline
+            preload="auto"
+        ></video>
 
         <div class="loading" id="loading">
             <div class="spinner"></div>
             <div>LOADING ...</div>
             <div class="loading-bar"></div>
         </div>
+
     </div>
 
     <div class="buttons">
@@ -188,6 +190,7 @@ const TELEGRAM =
 
 const JSON_URL = "./videos.json";
 
+// Tombol asli tetap sama
 document.getElementById("upload").onclick = function() {
     location.href = ADSTERRA;
 };
@@ -200,91 +203,107 @@ document.getElementById("telegram").onclick = function() {
     location.href = TELEGRAM;
 };
 
-// Ambil ID video dari alamat halaman
-let pathId = location.pathname.split("/").pop();
-
-try {
-    pathId = decodeURIComponent(pathId);
-} catch (error) {}
-
-const videoId = pathId.toLowerCase().endsWith(".mp4")
-    ? pathId
-    : null;
-
-// Ambil CDN berdasarkan ID dari videos.json
-async function loadThumbnail() {
-    if (!videoId) return;
-
-    const box = document.getElementById("thumbnailBox");
-    const img = document.getElementById("thumbnail");
-    const loading = document.getElementById("loading");
-
-    box.style.display = "block";
+// Ambil ID dari URL, contoh: ABC123.mp4
+function getVideoId() {
+    let id = location.pathname.split("/").pop();
 
     try {
+        id = decodeURIComponent(id);
+    } catch (error) {}
+
+    return id.toLowerCase().endsWith(".mp4") ? id : null;
+}
+
+// Cari CDN berdasarkan ID masing-masing
+async function loadVideo() {
+
+    const videoId = getVideoId();
+
+    if (!videoId) {
+        return;
+    }
+
+    const container = document.getElementById("videoContainer");
+    const video = document.getElementById("videoPlayer");
+    const loading = document.getElementById("loading");
+
+    container.style.display = "block";
+
+    try {
+
         const response = await fetch(
             JSON_URL + "?v=" + Date.now()
         );
 
         if (!response.ok) {
-            throw new Error("JSON tidak ditemukan");
+            throw new Error("Gagal membaca videos.json");
         }
 
         const data = await response.json();
 
         const selected = (data.videos || []).find(item =>
-            item.id.toLowerCase() === videoId
+            String(item.id).toLowerCase() === videoId
         );
 
         if (!selected || !selected.cdn) {
-            throw new Error("ID video tidak ditemukan");
+            throw new Error("ID video tidak ditemukan di JSON");
         }
 
-        // Ambil gambar frame dari video CDN
-        const video = document.createElement("video");
-
-        video.crossOrigin = "anonymous";
-        video.preload = "auto";
-        video.muted = true;
-        video.playsInline = true;
-
+        // Gunakan CDN yang sesuai dengan ID halaman
         video.src = selected.cdn;
-
-        video.addEventListener("loadeddata", function() {
-            video.currentTime = Math.min(1.5, video.duration || 1.5);
-        });
-
-        video.addEventListener("seeked", function() {
-            try {
-                const canvas = document.createElement("canvas");
-
-                canvas.width = video.videoWidth;
-                canvas.height = video.videoHeight;
-
-                const ctx = canvas.getContext("2d");
-                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-                img.src = canvas.toDataURL("image/jpeg", 0.85);
-
-                img.onload = function() {
-                    loading.style.display = "none";
-                };
-            } catch (error) {
-                loading.innerHTML = "THUMBNAIL TIDAK DAPAT DITAMPILKAN";
-            }
-        });
-
-        video.addEventListener("error", function() {
-            loading.innerHTML = "VIDEO TIDAK DAPAT DIMUAT";
-        });
+        video.load();
 
     } catch (error) {
+
         console.error(error);
-        loading.innerHTML = "THUMBNAIL TIDAK DITEMUKAN";
+
+        loading.innerHTML =
+            "VIDEO TIDAK DAPAT DIMUAT";
+
     }
 }
 
-loadThumbnail();
+// Loading dan thumbnail menggunakan frame video
+const player = document.getElementById("videoPlayer");
+const loading = document.getElementById("loading");
+
+player.addEventListener("loadeddata", function() {
+
+    if (player.readyState >= 2) {
+
+        if (player.duration && player.duration > 1.5) {
+            player.currentTime = 1.5;
+        } else {
+            loading.style.display = "none";
+        }
+
+    }
+
+});
+
+player.addEventListener("seeked", function() {
+    player.pause();
+    loading.style.display = "none";
+});
+
+player.addEventListener("canplay", function() {
+    loading.style.display = "none";
+});
+
+player.addEventListener("playing", function() {
+    loading.style.display = "none";
+});
+
+player.addEventListener("waiting", function() {
+    loading.style.display = "flex";
+});
+
+player.addEventListener("error", function() {
+    loading.style.display = "flex";
+    loading.innerHTML = "VIDEO GAGAL DIMUAT";
+});
+
+loadVideo();
 
 </script>
 
