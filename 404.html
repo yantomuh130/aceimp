@@ -3,402 +3,73 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>aceimp - Video Player</title>
+<title>Redirect - aceimp</title>
 
 <style>
-* {
-    box-sizing: border-box;
-}
-
 body {
     margin: 0;
     background: #fff;
-    color: #171923;
     font-family: Arial, sans-serif;
-}
-
-.container {
-    max-width: 680px;
-    margin: auto;
-    padding: 20px 16px;
-}
-
-.header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 85px;
-}
-
-.logo {
-    font-size: 27px;
-    font-weight: bold;
-}
-
-button {
-    cursor: pointer;
-    border: none;
-    font-weight: bold;
-}
-
-.upload {
-    background: #111827;
-    color: white;
-    padding: 15px 28px;
-    border-radius: 30px;
-}
-
-.loading {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 11px;
-    padding: 18px;
-    color: #999;
-    font-size: 14px;
-}
-
-.spinner {
-    width: 23px;
-    height: 23px;
-    border: 3px solid #e5e5e5;
-    border-top-color: #3980d8;
-    border-radius: 50%;
-    animation: spin .8s linear infinite;
-    flex-shrink: 0;
-}
-
-@keyframes spin {
-    to {
-        transform: rotate(360deg);
-    }
-}
-
-.video-box {
-    background: #000;
-    border-radius: 16px;
-    overflow: hidden;
-}
-
-video {
-    display: block;
-    width: 100%;
-    max-height: 80vh;
-    background: #000;
-    object-fit: contain;
-}
-
-.buttons {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    margin-top: 32px;
-}
-
-.buttons button {
-    width: 100%;
-    padding: 21px 12px;
-    border: 1px solid #dce1e7;
-    border-radius: 13px;
-    background: #f9fafb;
-    color: #3976d5;
-    font-size: 17px;
-}
-
-.notice {
+    min-height: 100vh;
     text-align: center;
-    margin-top: 22px;
-    color: #999;
-    font-size: 13px;
+    color: #171923;
+}
+
+.box {
+    padding: 25px;
+}
+
+h2 {
+    font-size: 25px;
+}
+
+p {
+    color: #888;
 }
 </style>
 </head>
 
 <body>
 
-<div class="container">
-
-    <div class="header">
-        <div class="logo">aceimp</div>
-        <button class="upload" id="upload">
-            Upload
-        </button>
-    </div>
-
-    <div class="loading" id="loading">
-        <div class="spinner"></div>
-        <span>Memuat video...</span>
-    </div>
-
-    <div class="video-box">
-        <video id="video"
-            controls
-            playsinline
-            preload="metadata">
-        </video>
-    </div>
-
-    <div class="buttons">
-
-        <button id="collection">
-            Cek koleksi lainnya
-        </button>
-
-        <button id="telegram">
-            Join Telegram
-        </button>
-
-    </div>
-
-    <div class="notice">
-        Enjoy Watching
-    </div>
-
+<div class="box">
+    <h2>aceimp</h2>
+    <p>Mengalihkan ke halaman video...</p>
 </div>
 
 <script>
 
-// =============================
-// KONFIGURASI
-// =============================
+(function() {
 
-const ADSTERRA =
-"https://auctionr.org/4/045c236f7845efa95328c65af2e004c3";
+    const path = location.pathname;
 
-const TELEGRAM =
-"https://t.me/wuikwuik";
-
-// =============================
-// AMBIL ID VIDEO
-// =============================
-
-const video = document.getElementById("video");
-const loading = document.getElementById("loading");
-
-const videoID = decodeURIComponent(
-    location.pathname.split("/").pop()
-);
-
-const storageKey = "aceimp_" + videoID;
-
-let state = {
-    firstAdDone: false,
-    secondAdDone: false,
-    time: 0
-};
-
-// =============================
-// SIMPAN STATUS
-// =============================
-
-try {
-    const saved = sessionStorage.getItem(storageKey);
-
-    if (saved) {
-        state = {
-            ...state,
-            ...JSON.parse(saved)
-        };
-    }
-} catch (e) {
-    console.log("Session tidak tersedia");
-}
-
-function saveState() {
-    state.time = video.currentTime || state.time;
-
-    sessionStorage.setItem(
-        storageKey,
-        JSON.stringify(state)
+    const parts = path.split("/");
+    const requestedId = decodeURIComponent(
+        parts[parts.length - 1]
     );
-}
 
-// =============================
-// LOAD VIDEOS.JSON
-// =============================
+    const basePath = path.substring(
+        0,
+        path.lastIndexOf("/") + 1
+    );
 
-async function loadVideo() {
-
-    try {
-
-        loading.style.display = "flex";
-
-        const response = await fetch(
-            "/videos.json",
-            { cache: "no-store" }
-        );
-
-        if (!response.ok) {
-            throw new Error("JSON tidak ditemukan");
-        }
-
-        const data = await response.json();
-
-        if (!Array.isArray(data.videos)) {
-            throw new Error("Format JSON salah");
-        }
-
-        const found = data.videos.find(item =>
-            String(item.id).trim().toLowerCase() ===
-            videoID.trim().toLowerCase()
-        );
-
-        if (!found || !found.cdn) {
-            throw new Error("ID video tidak ditemukan");
-        }
-
-        video.src = found.cdn;
-        video.load();
-
-    } catch (error) {
-
-        console.error(error);
-
-        loading.innerHTML =
-            "Video tidak ditemukan.";
-
-    }
-}
-
-// =============================
-// LOADING VIDEO
-// =============================
-
-video.addEventListener("loadeddata", function() {
-
-    loading.style.display = "none";
-
-});
-
-video.addEventListener("error", function() {
-
-    loading.style.display = "flex";
-
-    loading.textContent =
-        "Video gagal dimuat dari CDN.";
-
-});
-
-// =============================
-// PULIHKAN POSISI VIDEO
-// =============================
-
-video.addEventListener("loadedmetadata", function() {
-
-    if (state.time > 0) {
-
-        video.currentTime = Math.min(
-            state.time,
-            video.duration || state.time
-        );
-
-    }
-
-});
-
-// =============================
-// IKLAN PERTAMA
-// =============================
-
-video.addEventListener("play", function(event) {
-
-    if (!state.firstAdDone) {
-
-        event.preventDefault();
-
-        state.firstAdDone = true;
-
-        saveState();
-
-        video.pause();
-
-        location.href = ADSTERRA;
-
-    }
-
-}, true);
-
-// =============================
-// IKLAN KEDUA DETIK 15
-// =============================
-
-video.addEventListener("timeupdate", function() {
+    const indexURL = new URL(
+        basePath + "index.html",
+        location.origin
+    );
 
     if (
-        video.currentTime >= 15 &&
-        !state.secondAdDone
+        requestedId &&
+        requestedId.endsWith(".mp4")
     ) {
-
-        state.time = 15;
-
-        state.secondAdDone = true;
-
-        saveState();
-
-        video.pause();
-
-        location.href = ADSTERRA;
-
+        indexURL.searchParams.set("id", requestedId);
     }
 
-});
+    location.replace(indexURL.href);
 
-// =============================
-// SIMPAN POSISI TERAKHIR
-// =============================
-
-video.addEventListener("timeupdate", function() {
-
-    if (state.firstAdDone) {
-
-        state.time = video.currentTime;
-
-        sessionStorage.setItem(
-            storageKey,
-            JSON.stringify(state)
-        );
-
-    }
-
-});
-
-video.addEventListener("pause", saveState);
-
-// =============================
-// TOMBOL UPLOAD
-// =============================
-
-document.getElementById("upload").onclick = function() {
-
-    location.href = ADSTERRA;
-
-};
-
-// =============================
-// CEK KOLEKSI
-// =============================
-
-document.getElementById("collection").onclick = function() {
-
-    location.href = ADSTERRA;
-
-};
-
-// =============================
-// JOIN TELEGRAM
-// =============================
-
-document.getElementById("telegram").onclick = function() {
-
-    location.href = TELEGRAM;
-
-};
-
-// =============================
-// JALANKAN PLAYER
-// =============================
-
-loadVideo();
+})();
 
 </script>
 
