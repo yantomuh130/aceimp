@@ -49,22 +49,6 @@ video { width: 100%; height: 100%; display: block; object-fit: contain; backgrou
 const ADSTERRA = "https://asiafilm.org/4/41e44570bf911dad65744e3602e2a99f";
 const TELEGRAM = "https://t.me/wuikwuik";
 const JSON_URL = "./videos.json";
-const SHOPEE_LINKS = [
-  "https://s.shopee.co.id/3qP4sZyznZ",
-  "https://s.shopee.co.id/4LLLTYV4uR",
-  "https://s.shopee.co.id/9AQbETRt77",
-  "https://s.shopee.co.id/4VelfuWFyc",
-  "https://s.shopee.co.id/8AY42eez4P",
-  "https://s.shopee.co.id/3LSoHmR5A4",
-  "https://s.shopee.co.id/30pxtAskXC",
-  "https://s.shopee.co.id/3g5egQCpyj",
-  "https://s.shopee.co.id/114tVX8ldg",
-  "https://s.shopee.co.id/9pgI1lyVsu",
-  "https://s.shopee.co.id/7pvDe744ak",
-  "https://s.shopee.co.id/1W1A6YhcpB",
-  "https://s.shopee.co.id/gS373K0Jj"
-];
-
 const video = document.getElementById("video");
 
 // Sembunyikan opsi Download pada menu kontrol browser yang mendukungnya.
@@ -79,9 +63,9 @@ const videoId = params.get("id") || decodeURIComponent(location.pathname.split("
 const stateKey = "aceimp_state_" + videoId;
 const adKey = "aceimp_ad_" + videoId;
 const pendingKey = "aceimp_return_" + videoId;
-const triggerTimes = [5, 15, 25];
+const triggerTimes = [30];
 
-let shown = { 5: false, 15: false, 25: false };
+let shown = { 30: false };
 let resumePosition = 0;
 let videoLoaded = false;
 let navigating = false;
@@ -104,9 +88,7 @@ function restoreState() {
     resumePosition = Number(state.time) || 0;
     if (state.shown) {
       shown = {
-        5: !!state.shown[5],
-        15: !!state.shown[15],
-        25: !!state.shown[25]
+        30: !!state.shown[30]
       };
     }
   } catch (error) { console.warn("Status video tidak tersedia", error); }
@@ -123,17 +105,6 @@ function openAdsterra() {
   sessionStorage.setItem(pendingKey, "yes");
   navigating = true;
   location.assign(ADSTERRA);
-}
-
-function openRandomShopee() {
-  if (navigating) return;
-  // Simpan posisi dan tanda redirect SEBELUM keluar dari halaman.
-  saveState();
-  sessionStorage.setItem(pendingKey, "yes");
-  navigating = true;
-  video.pause();
-  const index = Math.floor(Math.random() * SHOPEE_LINKS.length);
-  location.assign(SHOPEE_LINKS[index]);
 }
 
 function applyResumePosition() {
@@ -191,7 +162,7 @@ video.addEventListener("loadedmetadata", function() {
   if (sessionStorage.getItem(pendingKey) === "yes") resumeAfterReturn();
 });
 
-// PLAY PERTAMA TETAP MENGIKUTI PENGATURAN ADSTERRA ASLI.
+// KLIK PLAY PERTAMA MENGARAHKAN KE ADSTERRA; SETELAH KEMBALI VIDEO DAPAT DILANJUTKAN.
 overlay.addEventListener("click", async function() {
   if (!hasSeenAd()) { openAdsterra(); return; }
   navigating = false;
@@ -229,14 +200,14 @@ video.addEventListener("ended", function() {
   overlay.classList.remove("hidden");
 });
 
-// REDIRECT LANGSUNG, TANPA MODAL. MASING-MASING HANYA SEKALI.
+// REDIRECT OTOMATIS KE ADSTERRA PADA DETIK KE-30, SATU KALI PER VIDEO DALAM SESI INI.
 video.addEventListener("timeupdate", function() {
   if (navigating || video.paused || video.seeking) return;
   for (const second of triggerTimes) {
     if (video.currentTime >= second && !shown[second]) {
       shown[second] = true;
       saveState();
-      openRandomShopee();
+      openAdsterra();
       break;
     }
   }
