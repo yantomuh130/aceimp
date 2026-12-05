@@ -51,7 +51,7 @@ button {
 .video-area {
   position: relative;
   width: 100%;
-  margin-top: 115px;
+  margin-top: 35px;
   overflow: hidden;
   border-radius: 25px;
   background: #000;
@@ -247,8 +247,6 @@ async function generateThumbnail(url) {
     tempVideo.muted = true;
     tempVideo.playsInline = true;
     tempVideo.preload = "auto";
-
-    // Dibutuhkan izin CORS dari CDN untuk membaca frame canvas.
     tempVideo.crossOrigin = "anonymous";
 
     let finished = false;
