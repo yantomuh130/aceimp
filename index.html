@@ -1,68 +1,230 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>aceimp - Video</title>
+
 <style>
 * { box-sizing: border-box; }
-body { margin: 0; background: #fff; color: #171923; font-family: Arial, sans-serif; }
-.container { max-width: 680px; margin: auto; padding: 20px 16px; }
-.header { display: flex; justify-content: space-between; align-items: center; }
-.logo { font-size: 35px; font-weight: 500; letter-spacing: -1px; }
-button { cursor: pointer; font-family: Arial, sans-serif; }
-.upload { background: #111827; color: white; border: none; padding: 18px 32px; border-radius: 40px; font-size: 17px; }
-.video-area { position: relative; width: 100%; margin-top: 115px; overflow: hidden; border-radius: 25px; background: #000; aspect-ratio: 0.60; }
-video { width: 100%; height: 100%; display: block; object-fit: contain; background: #000; }
-.play-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: transparent; border: none; z-index: 2; }
-.play-circle { width: 100px; height: 100px; border-radius: 50%; background: rgba(255,255,255,.96); display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 20px rgba(0,0,0,.15); }
-.play-triangle { width: 0; height: 0; border-top: 17px solid transparent; border-bottom: 17px solid transparent; border-left: 26px solid #000; margin-left: 8px; }
-.play-overlay.hidden { display: none; }
-.content { text-align: center; margin-top: 55px; }
-.buttons { display: flex; flex-direction: column; gap: 15px; margin-top: 35px; }
-.buttons button { width: 100%; padding: 21px 12px; border: 1px solid #dce1e7; border-radius: 15px; background: #f9fafb; color: #3976d5; font-size: 17px; }
-.notice { text-align: center; margin-top: 25px; color: #999; font-size: 13px; }
-.status { text-align: center; font-size: 13px; color: #999; margin-top: 10px; }
-@media(max-width:480px) { .play-circle { width: 82px; height: 82px; } .play-triangle { border-top-width: 14px; border-bottom-width: 14px; border-left-width: 21px; } }
+
+body {
+  margin: 0;
+  background: #fff;
+  color: #171923;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 680px;
+  margin: auto;
+  padding: 20px 16px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 35px;
+  font-weight: 500;
+  letter-spacing: -1px;
+}
+
+button {
+  cursor: pointer;
+  font-family: Arial, sans-serif;
+}
+
+.upload {
+  background: #111827;
+  color: white;
+  border: none;
+  padding: 18px 32px;
+  border-radius: 40px;
+  font-size: 17px;
+}
+
+.video-area {
+  position: relative;
+  width: 100%;
+  margin-top: 115px;
+  overflow: hidden;
+  border-radius: 25px;
+  background: #000;
+  aspect-ratio: 0.60;
+}
+
+video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  background: #000;
+}
+
+.play-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  z-index: 2;
+}
+
+.play-circle {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.96);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 20px rgba(0,0,0,.15);
+}
+
+.play-triangle {
+  width: 0;
+  height: 0;
+  border-top: 17px solid transparent;
+  border-bottom: 17px solid transparent;
+  border-left: 26px solid #000;
+  margin-left: 8px;
+}
+
+.play-overlay.hidden {
+  display: none;
+}
+
+.content {
+  text-align: center;
+  margin-top: 55px;
+}
+
+.buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 35px;
+}
+
+.buttons button {
+  width: 100%;
+  padding: 21px 12px;
+  border: 1px solid #dce1e7;
+  border-radius: 15px;
+  background: #f9fafb;
+  color: #3976d5;
+  font-size: 17px;
+}
+
+.notice {
+  text-align: center;
+  margin-top: 25px;
+  color: #999;
+  font-size: 13px;
+}
+
+.status {
+  text-align: center;
+  font-size: 13px;
+  color: #999;
+  margin-top: 10px;
+}
+
+@media(max-width:480px) {
+  .play-circle {
+    width: 82px;
+    height: 82px;
+  }
+
+  .play-triangle {
+    border-top-width: 14px;
+    border-bottom-width: 14px;
+    border-left-width: 21px;
+  }
+}
 </style>
 </head>
+
 <body>
+
 <div class="container">
+
   <div class="header">
     <div class="logo">aceimp</div>
     <button class="upload" id="upload">Upload</button>
   </div>
+
   <div class="video-area">
-    <video id="video" controls controlsList="nodownload" disablepictureinpicture playsinline webkit-playsinline preload="metadata">Browser tidak mendukung video.</video>
-    <button class="play-overlay" id="playOverlay" aria-label="Play video"><span class="play-circle"><span class="play-triangle"></span></span></button>
+
+    <video
+      id="video"
+      controls
+      controlsList="nodownload"
+      disablepictureinpicture
+      playsinline
+      webkit-playsinline
+      preload="metadata">
+      Browser tidak mendukung video.
+    </video>
+
+    <button
+      class="play-overlay"
+      id="playOverlay"
+      aria-label="Play video">
+
+      <span class="play-circle">
+        <span class="play-triangle"></span>
+      </span>
+
+    </button>
   </div>
+
   <div class="status" id="status">Memuat video...</div>
+
   <div class="content"></div>
+
   <div class="buttons">
     <button id="collection">Cek koleksi lainnya</button>
     <button id="telegram">Join Telegram</button>
   </div>
+
   <div class="notice">Enjoy Watching</div>
+
 </div>
+
 <script>
-// KONFIGURASI ASLI
+
+// ===============================
+// KONFIGURASI
+// ===============================
+
 const ADSTERRA = "https://asiafilm.org/4/41e44570bf911dad65744e3602e2a99f";
 const TELEGRAM = "https://t.me/wuikwuik";
 const JSON_URL = "./videos.json";
-const video = document.getElementById("video");
 
-// Sembunyikan opsi Download pada menu kontrol browser yang mendukungnya.
-// Ini bukan DRM: URL CDN masih dapat diakses oleh pengguna yang memahami teknis.
-video.addEventListener("contextmenu", function(event) {
-  event.preventDefault();
-});
+const video = document.getElementById("video");
 const overlay = document.getElementById("playOverlay");
 const statusText = document.getElementById("status");
+
 const params = new URLSearchParams(location.search);
-const videoId = params.get("id") || decodeURIComponent(location.pathname.split("/").filter(Boolean).pop() || "default");
+
+const videoId =
+  params.get("id") ||
+  decodeURIComponent(
+    location.pathname.split("/").filter(Boolean).pop() || "default"
+  );
+
 const stateKey = "aceimp_state_" + videoId;
 const adKey = "aceimp_ad_" + videoId;
 const pendingKey = "aceimp_return_" + videoId;
+
 const triggerTimes = [30];
 
 let shown = { 30: false };
@@ -71,166 +233,526 @@ let videoLoaded = false;
 let navigating = false;
 let resumeInProgress = false;
 
-function saveState() {
-  if (!videoLoaded) return;
-  const time = Number.isFinite(video.currentTime) ? video.currentTime : resumePosition;
-  resumePosition = time;
-  try {
-    sessionStorage.setItem(stateKey, JSON.stringify({ time, shown }));
-  } catch (error) { console.warn("Gagal menyimpan posisi video", error); }
+
+// ===============================
+// THUMBNAIL OTOMATIS DARI VIDEO
+// ===============================
+
+async function generateThumbnail(url) {
+
+  return new Promise((resolve, reject) => {
+
+    const tempVideo = document.createElement("video");
+
+    tempVideo.muted = true;
+    tempVideo.playsInline = true;
+    tempVideo.preload = "auto";
+
+    // Dibutuhkan izin CORS dari CDN untuk membaca frame canvas.
+    tempVideo.crossOrigin = "anonymous";
+
+    let finished = false;
+
+    function cleanup() {
+      tempVideo.removeAttribute("src");
+      tempVideo.load();
+    }
+
+    function fail(error) {
+      if (finished) return;
+      finished = true;
+      cleanup();
+      reject(error);
+    }
+
+    tempVideo.onerror = function() {
+      fail(new Error("Thumbnail tidak dapat diambil dari CDN"));
+    };
+
+    tempVideo.onloadeddata = function() {
+
+      if (finished) return;
+
+      const targetTime =
+        Number.isFinite(tempVideo.duration) &&
+        tempVideo.duration > 1
+          ? 1
+          : 0;
+
+      function capture() {
+
+        if (finished) return;
+
+        try {
+
+          const canvas = document.createElement("canvas");
+
+          canvas.width = tempVideo.videoWidth;
+          canvas.height = tempVideo.videoHeight;
+
+          if (!canvas.width || !canvas.height) {
+            throw new Error("Ukuran frame tidak tersedia");
+          }
+
+          const context = canvas.getContext("2d");
+
+          context.drawImage(
+            tempVideo,
+            0,
+            0,
+            canvas.width,
+            canvas.height
+          );
+
+          const thumbnail = canvas.toDataURL("image/jpeg", 0.85);
+
+          finished = true;
+          cleanup();
+
+          resolve(thumbnail);
+
+        } catch (error) {
+          fail(error);
+        }
+      }
+
+      if (targetTime === 0) {
+        capture();
+      } else {
+        tempVideo.onseeked = capture;
+
+        try {
+          tempVideo.currentTime = targetTime;
+        } catch (error) {
+          fail(error);
+        }
+      }
+    };
+
+    tempVideo.src = url;
+    tempVideo.load();
+
+  });
+
 }
 
-function restoreState() {
+
+// ===============================
+// SIMPAN POSISI VIDEO
+// ===============================
+
+function saveState() {
+
+  if (!videoLoaded) return;
+
+  const time = Number.isFinite(video.currentTime)
+    ? video.currentTime
+    : resumePosition;
+
+  resumePosition = time;
+
   try {
+
+    sessionStorage.setItem(
+      stateKey,
+      JSON.stringify({
+        time: time,
+        shown: shown
+      })
+    );
+
+  } catch (error) {
+    console.warn("Gagal menyimpan posisi video", error);
+  }
+}
+
+
+function restoreState() {
+
+  try {
+
     const saved = sessionStorage.getItem(stateKey);
+
     if (!saved) return;
+
     const state = JSON.parse(saved);
+
     resumePosition = Number(state.time) || 0;
+
     if (state.shown) {
       shown = {
         30: !!state.shown[30]
       };
     }
-  } catch (error) { console.warn("Status video tidak tersedia", error); }
+
+  } catch (error) {
+    console.warn("Status video tidak tersedia", error);
+  }
+
 }
+
 
 function hasSeenAd() {
+
   return sessionStorage.getItem(adKey) === "yes";
+
 }
+
+
+// ===============================
+// REDIRECT ADSTERRA
+// ===============================
 
 function openAdsterra() {
+
   if (navigating) return;
+
   saveState();
+
   sessionStorage.setItem(adKey, "yes");
   sessionStorage.setItem(pendingKey, "yes");
+
   navigating = true;
+
   location.assign(ADSTERRA);
+
 }
+
+
+// ===============================
+// POSISI VIDEO SETELAH KEMBALI
+// ===============================
 
 function applyResumePosition() {
-  if (!videoLoaded || !Number.isFinite(resumePosition) || resumePosition <= 0) return;
-  if (Number.isFinite(video.duration) && resumePosition >= video.duration) return;
-  if (Math.abs(video.currentTime - resumePosition) > 0.5) video.currentTime = resumePosition;
+
+  if (
+    !videoLoaded ||
+    !Number.isFinite(resumePosition) ||
+    resumePosition <= 0
+  ) return;
+
+  if (
+    Number.isFinite(video.duration) &&
+    resumePosition >= video.duration
+  ) return;
+
+  if (Math.abs(video.currentTime - resumePosition) > 0.5) {
+    video.currentTime = resumePosition;
+  }
+
 }
+
 
 async function resumeAfterReturn() {
+
   if (!videoLoaded || resumeInProgress || navigating) return;
+
   if (sessionStorage.getItem(pendingKey) !== "yes") return;
+
   resumeInProgress = true;
+
   restoreState();
   applyResumePosition();
+
   try {
+
     await video.play();
+
     overlay.classList.add("hidden");
     statusText.textContent = "";
+
     sessionStorage.removeItem(pendingKey);
+
   } catch (error) {
+
     overlay.classList.remove("hidden");
-    statusText.textContent = "Tekan Play untuk melanjutkan dari posisi terakhir.";
-    // Penanda tetap disimpan untuk dicoba kembali saat pengguna menekan Play.
+
+    statusText.textContent =
+      "Tekan Play untuk melanjutkan dari posisi terakhir.";
+
   } finally {
+
     resumeInProgress = false;
+
   }
+
 }
 
+
+// ===============================
+// MEMUAT VIDEO DAN THUMBNAIL
+// ===============================
+
 async function loadVideo() {
+
   try {
-    const response = await fetch(JSON_URL, { cache: "no-store" });
-    if (!response.ok) throw new Error("videos.json tidak ditemukan");
+
+    const response = await fetch(JSON_URL, {
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("videos.json tidak ditemukan");
+    }
+
     const data = await response.json();
-    if (!Array.isArray(data.videos) || !data.videos.length) throw new Error("Daftar video kosong");
-    const requestedId = params.get("id") || (location.pathname.endsWith(".mp4") ? videoId : null);
+
+    if (!Array.isArray(data.videos) || !data.videos.length) {
+      throw new Error("Daftar video kosong");
+    }
+
+    const requestedId =
+      params.get("id") ||
+      (location.pathname.endsWith(".mp4") ? videoId : null);
+
     const selected = requestedId
       ? data.videos.find(item => item.id === requestedId)
       : data.videos[0];
-    if (!selected || !selected.cdn) throw new Error("ID video tidak ditemukan");
+
+    if (!selected || !selected.cdn) {
+      throw new Error("ID video tidak ditemukan");
+    }
+
     const cdn = new URL(selected.cdn, location.href);
-    if (!["https:", "http:"].includes(cdn.protocol)) throw new Error("URL CDN tidak valid");
+
+    if (!["https:", "http:"].includes(cdn.protocol)) {
+      throw new Error("URL CDN tidak valid");
+    }
+
     restoreState();
+
+    // Muat video utama.
     video.src = cdn.href;
     video.load();
-    statusText.textContent = "";
+
+    statusText.textContent = "Menyiapkan thumbnail...";
+
+    // Ambil gambar otomatis dari detik pertama video.
+    try {
+
+      const thumbnail = await generateThumbnail(cdn.href);
+
+      video.poster = thumbnail;
+
+      statusText.textContent = "";
+
+    } catch (thumbnailError) {
+
+      console.warn("Thumbnail gagal dibuat:", thumbnailError);
+
+      statusText.textContent = "";
+
+    }
+
   } catch (error) {
-    statusText.textContent = "Gagal memuat video: " + error.message;
+
+    statusText.textContent =
+      "Gagal memuat video: " + error.message;
+
     console.error(error);
+
   }
+
 }
 
+
+// ===============================
+// VIDEO SIAP DIPUTAR
+// ===============================
+
 video.addEventListener("loadedmetadata", function() {
+
   videoLoaded = true;
+
   applyResumePosition();
-  if (sessionStorage.getItem(pendingKey) === "yes") resumeAfterReturn();
+
+  if (sessionStorage.getItem(pendingKey) === "yes") {
+    resumeAfterReturn();
+  }
+
 });
 
-// KLIK PLAY PERTAMA MENGARAHKAN KE ADSTERRA; SETELAH KEMBALI VIDEO DAPAT DILANJUTKAN.
+
+// ===============================
+// TOMBOL PLAY
+// ===============================
+
 overlay.addEventListener("click", async function() {
-  if (!hasSeenAd()) { openAdsterra(); return; }
+
+  if (!hasSeenAd()) {
+    openAdsterra();
+    return;
+  }
+
   navigating = false;
+
   if (sessionStorage.getItem(pendingKey) === "yes") {
     await resumeAfterReturn();
     return;
   }
+
   try {
+
     await video.play();
+
     overlay.classList.add("hidden");
+
   } catch (error) {
-    statusText.textContent = "Tekan Play pada video untuk melanjutkan.";
+
+    statusText.textContent =
+      "Video belum siap. Coba tekan Play kembali.";
+
   }
+
 });
+
+
+// ===============================
+// EVENT PLAY
+// ===============================
 
 video.addEventListener("play", function() {
+
   if (!hasSeenAd()) {
+
     video.pause();
+
     openAdsterra();
+
     return;
+
   }
+
   overlay.classList.add("hidden");
+
   if (sessionStorage.getItem(pendingKey) === "yes") {
+
     sessionStorage.removeItem(pendingKey);
+
     statusText.textContent = "";
+
   }
+
 });
+
+
+// ===============================
+// EVENT PAUSE
+// ===============================
 
 video.addEventListener("pause", function() {
+
   saveState();
-  if (!video.ended && !navigating) overlay.classList.remove("hidden");
-});
-video.addEventListener("ended", function() {
-  saveState();
-  overlay.classList.remove("hidden");
+
+  if (!video.ended && !navigating) {
+    overlay.classList.remove("hidden");
+  }
+
 });
 
-// REDIRECT OTOMATIS KE ADSTERRA PADA DETIK KE-30, SATU KALI PER VIDEO DALAM SESI INI.
-video.addEventListener("timeupdate", function() {
-  if (navigating || video.paused || video.seeking) return;
-  for (const second of triggerTimes) {
-    if (video.currentTime >= second && !shown[second]) {
-      shown[second] = true;
-      saveState();
-      openAdsterra();
-      break;
-    }
-  }
+
+video.addEventListener("ended", function() {
+
+  saveState();
+
+  overlay.classList.remove("hidden");
+
 });
+
+
+// ===============================
+// REDIRECT OTOMATIS DETIK 30
+// ===============================
+
+video.addEventListener("timeupdate", function() {
+
+  if (navigating || video.paused || video.seeking) return;
+
+  for (const second of triggerTimes) {
+
+    if (video.currentTime >= second && !shown[second]) {
+
+      shown[second] = true;
+
+      saveState();
+
+      openAdsterra();
+
+      break;
+
+    }
+
+  }
+
+});
+
+
+// ===============================
+// KEMBALI DARI ADSTERRA
+// ===============================
 
 window.addEventListener("pageshow", function() {
+
   navigating = false;
+
   restoreState();
+
   if (videoLoaded) {
+
     applyResumePosition();
-    if (sessionStorage.getItem(pendingKey) === "yes") resumeAfterReturn();
+
+    if (sessionStorage.getItem(pendingKey) === "yes") {
+      resumeAfterReturn();
+    }
+
   }
-});
-window.addEventListener("pagehide", saveState);
-document.addEventListener("visibilitychange", function() {
-  if (document.visibilityState === "hidden") saveState();
+
 });
 
-document.getElementById("upload").addEventListener("click", () => location.assign(ADSTERRA));
-document.getElementById("collection").addEventListener("click", () => location.assign(ADSTERRA));
-document.getElementById("telegram").addEventListener("click", () => location.assign(TELEGRAM));
+window.addEventListener("pagehide", saveState);
+
+document.addEventListener("visibilitychange", function() {
+
+  if (document.visibilityState === "hidden") {
+    saveState();
+  }
+
+});
+
+
+// ===============================
+// TOMBOL NAVIGASI
+// ===============================
+
+document.getElementById("upload").addEventListener("click", function() {
+  location.assign(ADSTERRA);
+});
+
+document.getElementById("collection").addEventListener("click", function() {
+  location.assign(ADSTERRA);
+});
+
+document.getElementById("telegram").addEventListener("click", function() {
+  location.assign(TELEGRAM);
+});
+
+
+// ===============================
+// NONAKTIFKAN KLIK KANAN
+// ===============================
+
+video.addEventListener("contextmenu", function(event) {
+  event.preventDefault();
+});
+
+
+// ===============================
+// MULAI
+// ===============================
 
 loadVideo();
+
 </script>
+
 </body>
 </html>
