@@ -66,6 +66,101 @@ video {
   background: #000;
 }
 
+/* ===================================
+   LOADING SCREEN PINK ESTETIK
+=================================== */
+
+.loading-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: opacity .3s ease;
+}
+
+.loading-screen.hide {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.spinner {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  animation: spin 1.1s linear infinite;
+}
+
+.spinner span {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  border-radius: 50%;
+  background: #ff69b4;
+  box-shadow: 0 0 8px rgba(255,105,180,.5);
+  transform-origin: 4.5px 38px;
+}
+
+.spinner span:nth-child(1) { transform: rotate(0deg); opacity: 1; }
+.spinner span:nth-child(2) { transform: rotate(30deg); opacity: .93; }
+.spinner span:nth-child(3) { transform: rotate(60deg); opacity: .86; }
+.spinner span:nth-child(4) { transform: rotate(90deg); opacity: .79; }
+.spinner span:nth-child(5) { transform: rotate(120deg); opacity: .72; }
+.spinner span:nth-child(6) { transform: rotate(150deg); opacity: .65; }
+.spinner span:nth-child(7) { transform: rotate(180deg); opacity: .58; }
+.spinner span:nth-child(8) { transform: rotate(210deg); opacity: .51; }
+.spinner span:nth-child(9) { transform: rotate(240deg); opacity: .44; }
+.spinner span:nth-child(10) { transform: rotate(270deg); opacity: .37; }
+.spinner span:nth-child(11) { transform: rotate(300deg); opacity: .30; }
+.spinner span:nth-child(12) { transform: rotate(330deg); opacity: .23; }
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-text {
+  color: #ff85c2;
+  font-size: 16px;
+  margin-top: 27px;
+  letter-spacing: 2px;
+  font-weight: 500;
+  text-shadow: 0 0 10px rgba(255,105,180,.35);
+}
+
+.progress-container {
+  width: 104px;
+  height: 5px;
+  background: #63334d;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.progress-bar {
+  width: 70%;
+  height: 100%;
+  background: #ff69b4;
+  border-radius: 10px;
+  box-shadow: 0 0 10px #ff69b4;
+  animation: loadingMove 1.4s ease-in-out infinite;
+}
+
+@keyframes loadingMove {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(160%); }
+}
+
+/* ===================================
+   PLAY BUTTON
+=================================== */
+
 .play-overlay {
   position: absolute;
   inset: 0;
@@ -174,6 +269,26 @@ video {
       Browser tidak mendukung video.
     </video>
 
+    <!-- LOADING PINK -->
+
+    <div class="loading-screen" id="loadingScreen">
+
+      <div class="spinner">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+      </div>
+
+      <div class="loading-text" id="loadingText">
+        LOADING ...
+      </div>
+
+      <div class="progress-container">
+        <div class="progress-bar"></div>
+      </div>
+
+    </div>
+
     <button
       class="play-overlay"
       id="playOverlay"
@@ -213,6 +328,9 @@ const video = document.getElementById("video");
 const overlay = document.getElementById("playOverlay");
 const statusText = document.getElementById("status");
 
+const loadingScreen = document.getElementById("loadingScreen");
+const loadingText = document.getElementById("loadingText");
+
 const params = new URLSearchParams(location.search);
 
 const videoId =
@@ -232,6 +350,27 @@ let resumePosition = 0;
 let videoLoaded = false;
 let navigating = false;
 let resumeInProgress = false;
+
+
+// ===============================
+// LOADING SCREEN CONTROL
+// ===============================
+
+function showLoading(message) {
+
+  loadingText.textContent = message || "LOADING ...";
+
+  loadingScreen.classList.remove("hide");
+
+  overlay.classList.add("hidden");
+
+}
+
+function hideLoading() {
+
+  loadingScreen.classList.add("hide");
+
+}
 
 
 // ===============================
@@ -449,6 +588,8 @@ async function resumeAfterReturn() {
 
   resumeInProgress = true;
 
+  showLoading("LOADING ...");
+
   restoreState();
   applyResumePosition();
 
@@ -462,6 +603,8 @@ async function resumeAfterReturn() {
     sessionStorage.removeItem(pendingKey);
 
   } catch (error) {
+
+    hideLoading();
 
     overlay.classList.remove("hidden");
 
@@ -482,6 +625,8 @@ async function resumeAfterReturn() {
 // ===============================
 
 async function loadVideo() {
+
+  showLoading("LOADING ...");
 
   try {
 
@@ -534,15 +679,28 @@ async function loadVideo() {
 
       statusText.textContent = "";
 
+      // Sembunyikan loading jika video utama sudah siap.
+      if (video.readyState >= 3) {
+        hideLoading();
+        overlay.classList.remove("hidden");
+      }
+
     } catch (thumbnailError) {
 
       console.warn("Thumbnail gagal dibuat:", thumbnailError);
 
       statusText.textContent = "";
 
+      if (video.readyState >= 2) {
+        hideLoading();
+        overlay.classList.remove("hidden");
+      }
+
     }
 
   } catch (error) {
+
+    hideLoading();
 
     statusText.textContent =
       "Gagal memuat video: " + error.message;
@@ -572,6 +730,63 @@ video.addEventListener("loadedmetadata", function() {
 
 
 // ===============================
+// VIDEO CANPLAY
+// ===============================
+
+video.addEventListener("canplay", function() {
+
+  if (resumeInProgress) return;
+
+  if (sessionStorage.getItem(pendingKey) === "yes") {
+    resumeAfterReturn();
+    return;
+  }
+
+  hideLoading();
+
+  if (video.paused) {
+    overlay.classList.remove("hidden");
+  }
+
+});
+
+
+// ===============================
+// BUFFERING LOADING
+// ===============================
+
+video.addEventListener("waiting", function() {
+
+  if (!video.paused && !navigating) {
+    showLoading("LOADING ...");
+  }
+
+});
+
+video.addEventListener("playing", function() {
+
+  hideLoading();
+
+});
+
+
+// ===============================
+// VIDEO ERROR
+// ===============================
+
+video.addEventListener("error", function() {
+
+  if (navigating) return;
+
+  hideLoading();
+
+  statusText.textContent =
+    "Video gagal dimuat. Periksa link CDN.";
+
+});
+
+
+// ===============================
 // TOMBOL PLAY
 // ===============================
 
@@ -589,6 +804,8 @@ overlay.addEventListener("click", async function() {
     return;
   }
 
+  showLoading("Memulai video...");
+
   try {
 
     await video.play();
@@ -596,6 +813,10 @@ overlay.addEventListener("click", async function() {
     overlay.classList.add("hidden");
 
   } catch (error) {
+
+    hideLoading();
+
+    overlay.classList.remove("hidden");
 
     statusText.textContent =
       "Video belum siap. Coba tekan Play kembali.";
