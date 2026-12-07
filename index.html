@@ -7,7 +7,9 @@
 <title>aceimp - Video</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
@@ -48,14 +50,30 @@ button {
   font-size: 17px;
 }
 
+/* BANNER */
+
+.ad-banner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin: 20px auto;
+}
+
+.ad-banner-320 {
+  min-height: 50px;
+}
+
+/* VIDEO PLAYER */
+
 .video-area {
   position: relative;
   width: 100%;
-  margin-top: 35px;
+  margin-top: 15px;
   overflow: hidden;
-  border-radius: 25px;
+  border-radius: 23px;
   background: #000;
-  aspect-ratio: 0.60;
+  aspect-ratio: 0.68;
 }
 
 video {
@@ -169,8 +187,8 @@ video {
 }
 
 .play-circle {
-  width: 100px;
-  height: 100px;
+  width: 90px;
+  height: 90px;
   border-radius: 50%;
   background: rgba(255,255,255,.96);
   display: flex;
@@ -182,9 +200,9 @@ video {
 .play-triangle {
   width: 0;
   height: 0;
-  border-top: 17px solid transparent;
-  border-bottom: 17px solid transparent;
-  border-left: 26px solid #000;
+  border-top: 16px solid transparent;
+  border-bottom: 16px solid transparent;
+  border-left: 24px solid #000;
   margin-left: 8px;
 }
 
@@ -192,35 +210,25 @@ video {
   display: none;
 }
 
+.status {
+  text-align: center;
+  font-size: 13px;
+  color: #999;
+  margin-top: 10px;
+}
+
+/* CONTENT */
+
 .content {
   text-align: center;
-  margin-top: 35px;
-}
-
-/* BANNER */
-
-.ad-banner {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  margin: 22px auto;
-  overflow: visible;
-}
-
-.ad-banner-320 {
-  min-height: 50px;
-}
-
-.ad-banner-300 {
-  min-height: 250px;
+  margin-top: 30px;
 }
 
 .buttons {
   display: flex;
   flex-direction: column;
   gap: 15px;
-  margin-top: 35px;
+  margin-top: 30px;
 }
 
 .buttons button {
@@ -240,23 +248,16 @@ video {
   font-size: 13px;
 }
 
-.status {
-  text-align: center;
-  font-size: 13px;
-  color: #999;
-  margin-top: 10px;
-}
-
 @media(max-width:480px) {
   .play-circle {
-    width: 82px;
-    height: 82px;
+    width: 78px;
+    height: 78px;
   }
 
   .play-triangle {
-    border-top-width: 14px;
-    border-bottom-width: 14px;
-    border-left-width: 21px;
+    border-top-width: 13px;
+    border-bottom-width: 13px;
+    border-left-width: 20px;
   }
 }
 </style>
@@ -266,60 +267,14 @@ video {
 
 <div class="container">
 
+  <!-- HEADER -->
+
   <div class="header">
     <div class="logo">aceimp</div>
     <button class="upload" id="upload">Upload</button>
   </div>
 
-  <!-- VIDEO PLAYER -->
-
-  <div class="video-area">
-
-    <video
-      id="video"
-      controls
-      controlsList="nodownload"
-      disablepictureinpicture
-      playsinline
-      webkit-playsinline
-      preload="metadata">
-      Browser tidak mendukung video.
-    </video>
-
-    <div class="loading-screen" id="loadingScreen">
-
-      <div class="spinner">
-        <span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span>
-      </div>
-
-      <div class="loading-text" id="loadingText">
-        LOADING ...
-      </div>
-
-      <div class="progress-container">
-        <div class="progress-bar"></div>
-      </div>
-
-    </div>
-
-    <button
-      class="play-overlay"
-      id="playOverlay"
-      aria-label="Play video">
-
-      <span class="play-circle">
-        <span class="play-triangle"></span>
-      </span>
-
-    </button>
-
-  </div>
-
-  <div class="status" id="status">Memuat video...</div>
-
-  <!-- BANNER ADSTERRA 320 x 50 -->
+  <!-- BANNER ADSTERRA 320 x 50 DI ATAS VIDEO -->
 
   <div class="ad-banner ad-banner-320">
 
@@ -339,9 +294,61 @@ video {
 
   </div>
 
-  <!-- BANNER ADSTERRA 300 x 250 -->
+  <!-- VIDEO PLAYER -->
 
-  <div class="ad-banner ad-banner-300">
+  <div class="video-area">
+
+    <video
+      id="video"
+      controls
+      controlsList="nodownload"
+      disablepictureinpicture
+      playsinline
+      webkit-playsinline
+      preload="metadata">
+      Browser tidak mendukung video.
+    </video>
+
+    <!-- LOADING -->
+
+    <div class="loading-screen" id="loadingScreen">
+
+      <div class="spinner">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+      </div>
+
+      <div class="loading-text" id="loadingText">
+        LOADING ...
+      </div>
+
+      <div class="progress-container">
+        <div class="progress-bar"></div>
+      </div>
+
+    </div>
+
+    <!-- PLAY -->
+
+    <button
+      class="play-overlay"
+      id="playOverlay"
+      aria-label="Play video">
+
+      <span class="play-circle">
+        <span class="play-triangle"></span>
+      </span>
+
+    </button>
+
+  </div>
+
+  <div class="status" id="status">Memuat video...</div>
+
+  <!-- BANNER ADSTERRA 300 x 250 DI BAWAH VIDEO -->
+
+  <div class="ad-banner">
 
     <script>
       atOptions = {
@@ -359,9 +366,9 @@ video {
 
   </div>
 
-  <div class="content"></div>
+  <!-- BUTTONS -->
 
-  <!-- TOMBOL -->
+  <div class="content"></div>
 
   <div class="buttons">
     <button id="collection">Cek koleksi lainnya</button>
@@ -407,7 +414,7 @@ let resumeInProgress = false;
 
 
 // ===============================
-// LOADING SCREEN
+// LOADING CONTROL
 // ===============================
 
 function showLoading(message) {
@@ -578,8 +585,7 @@ function restoreState() {
 
 
 // ===============================
-// REDIRECT ADSTERRA
-// KHUSUS TOMBOL
+// REDIRECT ADSTERRA KHUSUS TOMBOL
 // ===============================
 
 function openAdsterraFromButton() {
@@ -825,7 +831,7 @@ video.addEventListener("error", function() {
 
 
 // ===============================
-// PLAY TANPA REDIRECT IKLAN
+// PLAY TANPA IKLAN REDIRECT
 // ===============================
 
 overlay.addEventListener("click", async function() {
@@ -883,7 +889,7 @@ video.addEventListener("pause", function() {
 
 
 // ===============================
-// EVENT VIDEO SELESAI
+// EVENT SELESAI
 // ===============================
 
 video.addEventListener("ended", function() {
@@ -937,17 +943,14 @@ document.addEventListener("visibilitychange", function() {
 // TOMBOL NAVIGASI
 // ===============================
 
-// UPLOAD KE ADSTERRA
 document.getElementById("upload").addEventListener("click", function() {
   openAdsterraFromButton();
 });
 
-// CEK KOLEKSI KE ADSTERRA
 document.getElementById("collection").addEventListener("click", function() {
   openAdsterraFromButton();
 });
 
-// JOIN TELEGRAM
 document.getElementById("telegram").addEventListener("click", function() {
   location.assign(TELEGRAM);
 });
