@@ -66,9 +66,7 @@ video {
   background: #000;
 }
 
-/* ===================================
-   LOADING SCREEN PINK ESTETIK
-=================================== */
+/* LOADING PINK */
 
 .loading-screen {
   position: absolute;
@@ -157,9 +155,7 @@ video {
   100% { transform: translateX(160%); }
 }
 
-/* ===================================
-   PLAY BUTTON
-=================================== */
+/* PLAY BUTTON */
 
 .play-overlay {
   position: absolute;
@@ -299,6 +295,7 @@ video {
       </span>
 
     </button>
+
   </div>
 
   <div class="status" id="status">Memuat video...</div>
@@ -340,12 +337,8 @@ const videoId =
   );
 
 const stateKey = "aceimp_state_" + videoId;
-const adKey = "aceimp_ad_" + videoId;
 const pendingKey = "aceimp_return_" + videoId;
 
-const triggerTimes = [30];
-
-let shown = { 30: false };
 let resumePosition = 0;
 let videoLoaded = false;
 let navigating = false;
@@ -493,14 +486,14 @@ function saveState() {
     sessionStorage.setItem(
       stateKey,
       JSON.stringify({
-        time: time,
-        shown: shown
+        time: time
       })
     );
 
   } catch (error) {
     console.warn("Gagal menyimpan posisi video", error);
   }
+
 }
 
 
@@ -516,12 +509,6 @@ function restoreState() {
 
     resumePosition = Number(state.time) || 0;
 
-    if (state.shown) {
-      shown = {
-        30: !!state.shown[30]
-      };
-    }
-
   } catch (error) {
     console.warn("Status video tidak tersedia", error);
   }
@@ -529,24 +516,17 @@ function restoreState() {
 }
 
 
-function hasSeenAd() {
-
-  return sessionStorage.getItem(adKey) === "yes";
-
-}
-
-
 // ===============================
 // REDIRECT ADSTERRA
+// KHUSUS TOMBOL UPLOAD DAN KOLEKSI
 // ===============================
 
-function openAdsterra() {
+function openAdsterraFromButton() {
 
   if (navigating) return;
 
   saveState();
 
-  sessionStorage.setItem(adKey, "yes");
   sessionStorage.setItem(pendingKey, "yes");
 
   navigating = true;
@@ -664,13 +644,13 @@ async function loadVideo() {
 
     restoreState();
 
-    // Muat video utama.
+    // Muat video utama
     video.src = cdn.href;
     video.load();
 
     statusText.textContent = "Menyiapkan thumbnail...";
 
-    // Ambil gambar otomatis dari detik pertama video.
+    // Ambil gambar otomatis dari detik pertama video
     try {
 
       const thumbnail = await generateThumbnail(cdn.href);
@@ -679,7 +659,6 @@ async function loadVideo() {
 
       statusText.textContent = "";
 
-      // Sembunyikan loading jika video utama sudah siap.
       if (video.readyState >= 3) {
         hideLoading();
         overlay.classList.remove("hidden");
@@ -788,21 +767,10 @@ video.addEventListener("error", function() {
 
 // ===============================
 // TOMBOL PLAY
+// LANGSUNG PUTAR TANPA IKLAN
 // ===============================
 
 overlay.addEventListener("click", async function() {
-
-  if (!hasSeenAd()) {
-    openAdsterra();
-    return;
-  }
-
-  navigating = false;
-
-  if (sessionStorage.getItem(pendingKey) === "yes") {
-    await resumeAfterReturn();
-    return;
-  }
 
   showLoading("Memulai video...");
 
@@ -832,24 +800,10 @@ overlay.addEventListener("click", async function() {
 
 video.addEventListener("play", function() {
 
-  if (!hasSeenAd()) {
-
-    video.pause();
-
-    openAdsterra();
-
-    return;
-
-  }
-
   overlay.classList.add("hidden");
 
   if (sessionStorage.getItem(pendingKey) === "yes") {
-
     sessionStorage.removeItem(pendingKey);
-
-    statusText.textContent = "";
-
   }
 
 });
@@ -880,30 +834,8 @@ video.addEventListener("ended", function() {
 
 
 // ===============================
-// REDIRECT OTOMATIS DETIK 30
+// TIDAK ADA REDIRECT DETIK 30
 // ===============================
-
-video.addEventListener("timeupdate", function() {
-
-  if (navigating || video.paused || video.seeking) return;
-
-  for (const second of triggerTimes) {
-
-    if (video.currentTime >= second && !shown[second]) {
-
-      shown[second] = true;
-
-      saveState();
-
-      openAdsterra();
-
-      break;
-
-    }
-
-  }
-
-});
 
 
 // ===============================
@@ -943,14 +875,17 @@ document.addEventListener("visibilitychange", function() {
 // TOMBOL NAVIGASI
 // ===============================
 
+// UPLOAD: TETAP KE ADSTERRA
 document.getElementById("upload").addEventListener("click", function() {
-  location.assign(ADSTERRA);
+  openAdsterraFromButton();
 });
 
+// CEK KOLEKSI: TETAP KE ADSTERRA
 document.getElementById("collection").addEventListener("click", function() {
-  location.assign(ADSTERRA);
+  openAdsterraFromButton();
 });
 
+// TELEGRAM
 document.getElementById("telegram").addEventListener("click", function() {
   location.assign(TELEGRAM);
 });
