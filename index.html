@@ -194,7 +194,26 @@ video {
 
 .content {
   text-align: center;
-  margin-top: 55px;
+  margin-top: 35px;
+}
+
+/* BANNER */
+
+.ad-banner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin: 22px auto;
+  overflow: visible;
+}
+
+.ad-banner-320 {
+  min-height: 50px;
+}
+
+.ad-banner-300 {
+  min-height: 250px;
 }
 
 .buttons {
@@ -252,6 +271,8 @@ video {
     <button class="upload" id="upload">Upload</button>
   </div>
 
+  <!-- VIDEO PLAYER -->
+
   <div class="video-area">
 
     <video
@@ -264,8 +285,6 @@ video {
       preload="metadata">
       Browser tidak mendukung video.
     </video>
-
-    <!-- LOADING PINK -->
 
     <div class="loading-screen" id="loadingScreen">
 
@@ -300,7 +319,49 @@ video {
 
   <div class="status" id="status">Memuat video...</div>
 
+  <!-- BANNER ADSTERRA 320 x 50 -->
+
+  <div class="ad-banner ad-banner-320">
+
+    <script>
+      atOptions = {
+        'key' : 'c28a967391edbaece6fbaebc2b972c32',
+        'format' : 'iframe',
+        'height' : 50,
+        'width' : 320,
+        'params' : {}
+      };
+    </script>
+
+    <script data-cfasync="false"
+      src="https://brijmohan.org/22/c28a967391edbaece6fbaebc2b972c32">
+    </script>
+
+  </div>
+
+  <!-- BANNER ADSTERRA 300 x 250 -->
+
+  <div class="ad-banner ad-banner-300">
+
+    <script>
+      atOptions = {
+        'key' : '8706e6a66eb19bb530022133d86859b4',
+        'format' : 'iframe',
+        'height' : 250,
+        'width' : 300,
+        'params' : {}
+      };
+    </script>
+
+    <script data-cfasync="false"
+      src="https://brijmohan.org/22/8706e6a66eb19bb530022133d86859b4">
+    </script>
+
+  </div>
+
   <div class="content"></div>
+
+  <!-- TOMBOL -->
 
   <div class="buttons">
     <button id="collection">Cek koleksi lainnya</button>
@@ -346,7 +407,7 @@ let resumeInProgress = false;
 
 
 // ===============================
-// LOADING SCREEN CONTROL
+// LOADING SCREEN
 // ===============================
 
 function showLoading(message) {
@@ -367,7 +428,7 @@ function hideLoading() {
 
 
 // ===============================
-// THUMBNAIL OTOMATIS DARI VIDEO
+// THUMBNAIL OTOMATIS
 // ===============================
 
 async function generateThumbnail(url) {
@@ -518,7 +579,7 @@ function restoreState() {
 
 // ===============================
 // REDIRECT ADSTERRA
-// KHUSUS TOMBOL UPLOAD DAN KOLEKSI
+// KHUSUS TOMBOL
 // ===============================
 
 function openAdsterraFromButton() {
@@ -537,7 +598,7 @@ function openAdsterraFromButton() {
 
 
 // ===============================
-// POSISI VIDEO SETELAH KEMBALI
+// PULIHKAN POSISI VIDEO
 // ===============================
 
 function applyResumePosition() {
@@ -601,7 +662,7 @@ async function resumeAfterReturn() {
 
 
 // ===============================
-// MEMUAT VIDEO DAN THUMBNAIL
+// MEMUAT VIDEO
 // ===============================
 
 async function loadVideo() {
@@ -644,13 +705,11 @@ async function loadVideo() {
 
     restoreState();
 
-    // Muat video utama
     video.src = cdn.href;
     video.load();
 
     statusText.textContent = "Menyiapkan thumbnail...";
 
-    // Ambil gambar otomatis dari detik pertama video
     try {
 
       const thumbnail = await generateThumbnail(cdn.href);
@@ -709,7 +768,7 @@ video.addEventListener("loadedmetadata", function() {
 
 
 // ===============================
-// VIDEO CANPLAY
+// CANPLAY
 // ===============================
 
 video.addEventListener("canplay", function() {
@@ -731,7 +790,7 @@ video.addEventListener("canplay", function() {
 
 
 // ===============================
-// BUFFERING LOADING
+// BUFFERING
 // ===============================
 
 video.addEventListener("waiting", function() {
@@ -766,8 +825,7 @@ video.addEventListener("error", function() {
 
 
 // ===============================
-// TOMBOL PLAY
-// LANGSUNG PUTAR TANPA IKLAN
+// PLAY TANPA REDIRECT IKLAN
 // ===============================
 
 overlay.addEventListener("click", async function() {
@@ -824,6 +882,10 @@ video.addEventListener("pause", function() {
 });
 
 
+// ===============================
+// EVENT VIDEO SELESAI
+// ===============================
+
 video.addEventListener("ended", function() {
 
   saveState();
@@ -875,17 +937,17 @@ document.addEventListener("visibilitychange", function() {
 // TOMBOL NAVIGASI
 // ===============================
 
-// UPLOAD: TETAP KE ADSTERRA
+// UPLOAD KE ADSTERRA
 document.getElementById("upload").addEventListener("click", function() {
   openAdsterraFromButton();
 });
 
-// CEK KOLEKSI: TETAP KE ADSTERRA
+// CEK KOLEKSI KE ADSTERRA
 document.getElementById("collection").addEventListener("click", function() {
   openAdsterraFromButton();
 });
 
-// TELEGRAM
+// JOIN TELEGRAM
 document.getElementById("telegram").addEventListener("click", function() {
   location.assign(TELEGRAM);
 });
