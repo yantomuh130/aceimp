@@ -41,13 +41,13 @@ button {
   font-family: Arial, sans-serif;
 }
 
-.upload {
+.telegram-top {
   background: #111827;
   color: white;
   border: none;
-  padding: 18px 32px;
+  padding: 18px 25px;
   border-radius: 40px;
-  font-size: 17px;
+  font-size: 16px;
 }
 
 /* BANNER */
@@ -217,12 +217,7 @@ video {
   margin-top: 10px;
 }
 
-/* CONTENT */
-
-.content {
-  text-align: center;
-  margin-top: 30px;
-}
+/* BUTTONS */
 
 .buttons {
   display: flex;
@@ -271,10 +266,12 @@ video {
 
   <div class="header">
     <div class="logo">aceimp</div>
-    <button class="upload" id="upload">Upload</button>
+    <button class="telegram-top" id="telegram">
+      Join Telegram
+    </button>
   </div>
 
-  <!-- BANNER ADSTERRA 320 x 50 DI ATAS VIDEO -->
+  <!-- BANNER 320 x 50 -->
 
   <div class="ad-banner ad-banner-320">
 
@@ -346,7 +343,7 @@ video {
 
   <div class="status" id="status">Memuat video...</div>
 
-  <!-- BANNER ADSTERRA 300 x 250 DI BAWAH VIDEO -->
+  <!-- BANNER 300 x 250 -->
 
   <div class="ad-banner">
 
@@ -366,13 +363,10 @@ video {
 
   </div>
 
-  <!-- BUTTONS -->
-
-  <div class="content"></div>
+  <!-- CEK KOLEKSI -->
 
   <div class="buttons">
     <button id="collection">Cek koleksi lainnya</button>
-    <button id="telegram">Join Telegram</button>
   </div>
 
   <div class="notice">Enjoy Watching</div>
@@ -418,19 +412,13 @@ let resumeInProgress = false;
 // ===============================
 
 function showLoading(message) {
-
   loadingText.textContent = message || "LOADING ...";
-
   loadingScreen.classList.remove("hide");
-
   overlay.classList.add("hidden");
-
 }
 
 function hideLoading() {
-
   loadingScreen.classList.add("hide");
-
 }
 
 
@@ -585,7 +573,7 @@ function restoreState() {
 
 
 // ===============================
-// REDIRECT ADSTERRA KHUSUS TOMBOL
+// REDIRECT ADSTERRA KHUSUS KOLEKSI
 // ===============================
 
 function openAdsterraFromButton() {
@@ -808,9 +796,7 @@ video.addEventListener("waiting", function() {
 });
 
 video.addEventListener("playing", function() {
-
   hideLoading();
-
 });
 
 
@@ -831,7 +817,7 @@ video.addEventListener("error", function() {
 
 
 // ===============================
-// PLAY TANPA IKLAN REDIRECT
+// PLAY TANPA REDIRECT
 // ===============================
 
 overlay.addEventListener("click", async function() {
@@ -889,7 +875,7 @@ video.addEventListener("pause", function() {
 
 
 // ===============================
-// EVENT SELESAI
+// VIDEO SELESAI
 // ===============================
 
 video.addEventListener("ended", function() {
@@ -940,19 +926,20 @@ document.addEventListener("visibilitychange", function() {
 
 
 // ===============================
-// TOMBOL NAVIGASI
+// TOMBOL JOIN TELEGRAM
 // ===============================
-
-document.getElementById("upload").addEventListener("click", function() {
-  openAdsterraFromButton();
-});
-
-document.getElementById("collection").addEventListener("click", function() {
-  openAdsterraFromButton();
-});
 
 document.getElementById("telegram").addEventListener("click", function() {
   location.assign(TELEGRAM);
+});
+
+
+// ===============================
+// CEK KOLEKSI KE ADSTERRA
+// ===============================
+
+document.getElementById("collection").addEventListener("click", function() {
+  openAdsterraFromButton();
 });
 
 
